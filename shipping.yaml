@@ -4,8 +4,18 @@
   tasks:
   - name: install maven
     ansible.builtin.dnf:
-      name: maven
+      name: "{{ item }}"
       state: installed
+    loop:
+    - cryptography
+    - maven
+    - mysql
+
+  - name: install pyMySQL
+    ansible.builtin.pip:
+      name: pyMySQL
+      executable: pip3.9
+
 
   - name: create roboshop system user
     ansible.builtin.user:
@@ -33,3 +43,27 @@
   
   - name: install maven dependecies
     ansible.builtin.command: mvn clean package
+    args:
+      chidr: /app
+  
+  - name: rename jar file
+    ansible.builtin.command: mv target/shipping-1.0.jar shipping.jar
+    args:
+      chidr: /app
+
+  - name: copy the shipping service 
+    ansibile.builtin.copy:
+      src: shipping.service
+      dest: /etc/systemd/system/shipping.service
+
+  - name: daemon reload
+    ansible.builtin.systemd_service:
+      daemon_reload: true
+
+  - name: enable and start shipping
+    ansible.builtin.service:
+      name: shipping
+      state: started
+      enabled: yes
+
+  
