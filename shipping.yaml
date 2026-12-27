@@ -68,4 +68,26 @@
       state: started
       enabled: yes
 
+  - name: import data
+    tags:
+    - import # tags means if wee are getting errors when we are running, we need to use the tags then it won't start from the starting 
+    community.mysql.mysql_db:
+      name: all
+      login_user: root
+      login_password: RoboShop@1
+      login_host: mysql.daws84s.site
+      state: import
+      target: "{{ item }}"
+    loop:
+    - /app/db/schema.sql
+    - /app/db/app-user.sql
+    - /app/db/master-data.sql
+
+  - name: restart shipping
+    tags:
+    - import
+    ansible.builtin.service:
+      state: restarted
+      name: shipping
+
   
